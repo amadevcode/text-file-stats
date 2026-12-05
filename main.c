@@ -1,0 +1,107 @@
+#include <ctype.h>
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+
+int count_words(FILE *file);
+int bytefinder(char character);
+int total_char = 0;
+int total_lines = 1;
+int total_sentences = 0;
+
+int main(int argc, char *argv[])
+{
+    if (argc != 2)
+    {
+        printf("Usage: ./stats file.txt\n");
+        return 1;
+    }
+    FILE *file = fopen(argv[1], "r");
+    if (file == NULL)
+    {
+        printf("Couldn't open the file %s\n", argv[1]);
+        return 1;
+    }
+    int words = count_words(file);
+    float average = (float) total_char / words;
+    if (!(average >= 0))
+    {
+        average = 0;
+    }
+    printf("Words: %i\n"
+           "Avg. characters: %.2f\n"
+           "Number of lines: %i\n"
+           "Number of sentences: %i\n",
+           words, average, total_lines, total_sentences);
+    fclose(file);
+    return 0;
+}
+
+int bytefinder(char character)
+{
+    if ((0b10000000 & character) == 0)
+    {
+        return 1;
+    }
+    else if ((0b11100000 & character) == 0b11000000)
+    {
+        return 2;
+    }
+    else if ((0b11110000 & character) == 0b11100000)
+    {
+        return 3;
+    }
+    else if ((0b11110000 & character) == 0b11110000)
+    {
+        return 4;
+    }
+    return 1;
+}
+
+int count_words(FILE *file)
+{
+    int n = 0;
+    signed int previous_character;
+    signed int character;
+    bool word = false;
+    int bytes_left = 0;
+    // fread(&character, 1, 1, file)
+    while ((character = fgetc(file)) != EOF)
+    {
+        if (isspace(character) == 0 && ispunct(character) == 0)
+        {
+            if (word == false)
+                n++;
+
+            bytes_left += bytefinder(character) - 1;
+
+            if (bytes_left == 0)
+                total_char++;
+            else
+                bytes_left--;
+
+            word = true;
+        }
+        else if (character == '.' || character == '!' || character == '?')
+        {
+            word = false;
+            total_sentences++;
+        }
+        else
+        {
+            word = false;
+        }
+
+        if (character == '\n')
+        {
+            total_lines++;
+            if (previous_character == '-')
+            {
+                n--;
+            }
+        }
+
+        previous_character = character;
+    }
+    return n;
+}
