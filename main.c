@@ -33,16 +33,22 @@ int main(int argc, char *argv[])
         return 1;
     }
     total.words = count_words(file);
-    float average = (float) total.characters / total.words;
-    if (!(average >= 0))
+    float avg_char_per_word = (float) total.characters / total.words;
+    float avg_word_per_sentence = (float) total.words / total.sentences;
+    if (!(avg_char_per_word >= 0))
     {
-        average = 0;
+        avg_char_per_word = 0;
+    }
+    if (!(avg_word_per_sentence >= 0))
+    {
+        avg_char_per_word = 0;
     }
     printf("Words: %i\n"
-           "Avg. characters: %.2f\n"
+           "Avg. characters per word: %.2f\n"
+           "Avg. words per sentence: %.2f\n"
            "Number of lines: %i\n"
            "Number of sentences: %i\n",
-           total.words, average, total.lines, total.sentences);
+           total.words, avg_char_per_word, avg_word_per_sentence, total.lines, total.sentences);
     fclose(file);
     return 0;
 }
