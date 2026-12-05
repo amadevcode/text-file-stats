@@ -2,9 +2,11 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
+#include <math.h>
 
 int count_words(FILE *file);
 int bytefinder(char character);
+const char *evaluate_readability(float *readability);
 void init();
 
 typedef struct
@@ -41,14 +43,26 @@ int main(int argc, char *argv[])
     }
     if (!(avg_word_per_sentence >= 0))
     {
-        avg_char_per_word = 0;
+        avg_word_per_sentence = 0;
+    }
+    float coleman_liau = (0.0588 * (100.0 / total.words * total.characters) - 0.296 * (100.0 / total.words * total.sentences) - 15.8) / 16 * 100;
+    float ari = (4.71 * avg_char_per_word + 0.5 * avg_word_per_sentence - 21.43) / 14 * 100;
+    if (avg_char_per_word == 0 && avg_word_per_sentence == 0)
+    {
+        ari = 100;
+    }
+    if (isnan(coleman_liau))
+    {
+        coleman_liau = 100;
     }
     printf("Words: %i\n"
            "Avg. characters per word: %.2f\n"
            "Avg. words per sentence: %.2f\n"
            "Number of lines: %i\n"
-           "Number of sentences: %i\n",
-           total.words, avg_char_per_word, avg_word_per_sentence, total.lines, total.sentences);
+           "Number of sentences: %i\n"
+           "Readability (ARI formula): %.2f (%s)\n"
+           "Readability (Coleman-Liau formula): %.2f (%s)\n",
+           total.words, avg_char_per_word, avg_word_per_sentence, total.lines, total.sentences, ari, evaluate_readability(&ari), coleman_liau, evaluate_readability(&coleman_liau));
     fclose(file);
     return 0;
 }
@@ -127,4 +141,21 @@ int count_words(FILE *file)
         previous_character = character;
     }
     return n;
+}
+
+const char *evaluate_readability(float *readability)
+{
+    if (*readability > 100) *readability = 100;
+    else if (*readability < 0) *readability = 0;
+
+    if (*readability > 85) return "Very Easy";
+    else if (*readability > 70) return "Easy";
+    else if (*readability > 55) return "Standard";
+    else if (*readability > 40) return "Medium";
+    else if (*readability > 30) return "Advanced";
+    else if (*readability > 20) return "Difficult";
+    else if (*readability > 10) return "Very Difficult";
+    else if (*readability > 3) return "Dauntingly Difficult";
+    else if (*readability >= 0) return "Intensely Technical";
+    else return "";
 }

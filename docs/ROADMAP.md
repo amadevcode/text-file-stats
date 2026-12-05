@@ -5,7 +5,7 @@
 - [ ] **Shortest word**: Locate the shortest word in the file
 - [ ] **Word frequency**: Calculate and display the occurrence count of each word
 - [ ] **Paragraph count**: Count the total number of paragraphs in the text
-- [ ] **Readability score**: Evaluate text difficulty using the Automated Readability Index (ARI) formula
+- [x] **Readability score**: Evaluate text difficulty using the Automated Readability Index (ARI and Coleman-Liau) formula
 - [x] **Average sentence words**: Calculate the average number of words in each sentence
 
 ## CLI & Output
