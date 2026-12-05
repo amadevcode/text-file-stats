@@ -5,12 +5,22 @@
 
 int count_words(FILE *file);
 int bytefinder(char character);
-int total_char = 0;
-int total_lines = 1;
-int total_sentences = 0;
+void init();
+
+typedef struct
+{
+    int characters;
+    int words;
+    int lines;
+    int sentences;
+}
+stats;
+
+stats total;
 
 int main(int argc, char *argv[])
 {
+    init();
     if (argc != 2)
     {
         printf("Usage: ./stats file.txt\n");
@@ -22,8 +32,8 @@ int main(int argc, char *argv[])
         printf("Couldn't open the file %s\n", argv[1]);
         return 1;
     }
-    int words = count_words(file);
-    float average = (float) total_char / words;
+    total.words = count_words(file);
+    float average = (float) total.characters / total.words;
     if (!(average >= 0))
     {
         average = 0;
@@ -32,9 +42,16 @@ int main(int argc, char *argv[])
            "Avg. characters: %.2f\n"
            "Number of lines: %i\n"
            "Number of sentences: %i\n",
-           words, average, total_lines, total_sentences);
+           total.words, average, total.lines, total.sentences);
     fclose(file);
     return 0;
+}
+
+void init()
+{
+    total.characters = 0;
+    total.lines = 1;
+    total.sentences = 0;
 }
 
 int bytefinder(char character)
@@ -76,7 +93,7 @@ int count_words(FILE *file)
             bytes_left += bytefinder(character) - 1;
 
             if (bytes_left == 0)
-                total_char++;
+                total.characters++;
             else
                 bytes_left--;
 
@@ -85,7 +102,7 @@ int count_words(FILE *file)
         else if (character == '.' || character == '!' || character == '?')
         {
             word = false;
-            total_sentences++;
+            total.sentences++;
         }
         else
         {
@@ -94,7 +111,7 @@ int count_words(FILE *file)
 
         if (character == '\n')
         {
-            total_lines++;
+            total.lines++;
             if (previous_character == '-')
             {
                 n--;
