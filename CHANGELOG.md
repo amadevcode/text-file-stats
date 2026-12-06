@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+### [1.0.1] - 2026-12-06
+
+#### Fixed
+- `previous_character` possible crash.
+- Several consecutive dots causing several detected sentences.
+- Correcting paragraph count bug with spaces.
+- Refined conditions.
+
 ## [1.0.0] - 2026-12-06
 
 ### Added
