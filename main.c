@@ -162,8 +162,8 @@ int count_words(FILE *file)
 
 const char *evaluate_readability(float *readability)
 {
-    if (*readability > 100) *readability = 100;
-    else if (*readability < 0) *readability = 0;
+    if (*readability > 100) *readability = 0;
+    else if (*readability < 0) *readability = 100;
 
     if (*readability > 85) return "Very Easy";
     else if (*readability > 70) return "Easy";
