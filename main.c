@@ -125,7 +125,7 @@ int count_words(FILE *file) {
     bool btw_par = false;
 
     while ((character = fgetc(file)) != EOF) {
-        if (isspace(character) == 0 && ispunct(character) == 0) {
+        if (!isspace(character) && !ispunct(character)) {
             /* Word beginning detected */
             if (in_word == false) {
                 n_of_words++;
