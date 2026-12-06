@@ -46,13 +46,13 @@ int main(int argc, char *argv[])
     {
         avg_word_per_sentence = 0;
     }
-    float coleman_liau = (0.0588 * (100.0 / total.words * total.characters) - 0.296 * (100.0 / total.words * total.sentences) - 15.8) / 16 * 100;
-    float ari = (4.71 * avg_char_per_word + 0.5 * avg_word_per_sentence - 21.43) / 14 * 100;
+    float coleman_liau = 100 - ((0.0588 * ((float) total.characters / total.words * 100) - 0.296 * ((float) total.sentences / total.words * 100) - 15.8) / 16 * 100);
+    float ari = 100 - ((4.71 * avg_char_per_word + 0.5 * avg_word_per_sentence - 21.43) / 14 * 100);
     if (avg_char_per_word == 0 && avg_word_per_sentence == 0)
     {
         ari = 100;
     }
-    if (isnan(coleman_liau))
+    if (isnan(coleman_liau) || isinf(coleman_liau))
     {
         coleman_liau = 100;
     }
@@ -162,8 +162,8 @@ int count_words(FILE *file)
 
 const char *evaluate_readability(float *readability)
 {
-    if (*readability > 100) *readability = 0;
-    else if (*readability < 0) *readability = 100;
+    if (*readability > 100) *readability = 100;
+    else if (*readability < 0) *readability = 0;
 
     if (*readability > 85) return "Very Easy";
     else if (*readability > 70) return "Easy";
