@@ -15,6 +15,7 @@ typedef struct
     int words;
     int lines;
     int sentences;
+    int paragraphs;
 }
 stats;
 
@@ -60,9 +61,10 @@ int main(int argc, char *argv[])
            "Avg. words per sentence: %.2f\n"
            "Number of lines: %i\n"
            "Number of sentences: %i\n"
+           "Number of paragraphs: %i\n"
            "Readability (ARI formula): %.2f (%s)\n"
            "Readability (Coleman-Liau formula): %.2f (%s)\n",
-           total.words, avg_char_per_word, avg_word_per_sentence, total.lines, total.sentences, ari, evaluate_readability(&ari), coleman_liau, evaluate_readability(&coleman_liau));
+           total.words, avg_char_per_word, avg_word_per_sentence, total.lines, total.sentences, total.paragraphs, ari, evaluate_readability(&ari), coleman_liau, evaluate_readability(&coleman_liau));
     fclose(file);
     return 0;
 }
@@ -72,6 +74,7 @@ void init()
     total.characters = 0;
     total.lines = 1;
     total.sentences = 0;
+    total.paragraphs = 0;
 }
 
 int bytefinder(char character)
@@ -102,7 +105,7 @@ int count_words(FILE *file)
     signed int character;
     bool word = false;
     int bytes_left = 0;
-    // fread(&character, 1, 1, file)
+    bool btw_par = false;
     while ((character = fgetc(file)) != EOF)
     {
         if (isspace(character) == 0 && ispunct(character) == 0)
@@ -118,6 +121,7 @@ int count_words(FILE *file)
                 bytes_left--;
 
             word = true;
+            btw_par = false;
         }
         else if (character == '.' || character == '!' || character == '?')
         {
@@ -133,12 +137,25 @@ int count_words(FILE *file)
         {
             total.lines++;
             if (previous_character == '-')
-            {
                 n--;
+            else if (previous_character == '\n' && !btw_par && total.characters != 0)
+            {
+                total.paragraphs++;
+                btw_par = true;
             }
         }
 
         previous_character = character;
+    }
+
+    if (previous_character && !btw_par)
+    {
+        total.paragraphs++;
+    }
+
+    if (total.characters == 0)
+    {
+        total.paragraphs = 0;
     }
     return n;
 }
