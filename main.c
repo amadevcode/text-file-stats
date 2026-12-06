@@ -152,7 +152,7 @@ int count_words(FILE *file) {
         }
 
         /* Newline */
-        if (character == '\n') {
+        if (character == '\n' || isspace(character)) {
             total.lines++;
 
             /* Continuation of a word, remove the added word */
