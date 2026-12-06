@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+## [1.0.0] - 2026-12-06
+
+### Added
+- CLI analysis tool reading a text file (`./stats file.txt`) with basic error handling on arguments and file opening.
+- Word, UTF-8 character (`byte_finder`), line, sentence, and paragraph counting (`count_words`, `stats_t`).
+- Readability scoring using ARI and Coleman-Liau formulas normalized to a 0–100 scale (`evaluate_readability`).
+- Project setup with `.gitignore` and `.clang-format`.
+
+### Changed
+- Inverted readability score scale so higher values represent easier texts and lower values represent harder texts.
+
+### Fixed
+- Clamped out-of-range scores, `NaN`, and infinity values when division by zero or short/empty inputs occur.
+- Refined paragraph counting on multi-line breaks, trailing newlines, and empty or whitespace-only inputs.
