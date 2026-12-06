@@ -144,7 +144,7 @@ int count_words(FILE *file) {
             in_word = true;
             btw_par = false;
             /* Detect the end of a sentence */
-        } else if (character == '.' || character == '!' || character == '?') {
+        } else if ((character == '.' || character == '!' || character == '?') && previous_character != '.' && previous_character != '!' && previous_character != '?') {
             in_word = false;
             total.sentences++;
         } else {
