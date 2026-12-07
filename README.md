@@ -9,7 +9,7 @@
 ## Compilation
 
 ```
-gcc -Wall -Wextra main.c -o stats
+gcc -Wall -Wextra -lm main.c -o stats
 ```
 
 ## Usage
