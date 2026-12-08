@@ -11,7 +11,6 @@ const char *evaluate_readability(float *readability);
 /**
  * \brief             All stats of the file
  */
-
 typedef struct {
     int characters; /*!< Number of characters in the file */
     int words;      /*!< Number of words in the file */
@@ -32,12 +31,20 @@ int main(int argc, char *argv[]) {
     FILE *file;
     float avg_char_per_word, avg_word_per_sentence, coleman_liau, ari;
 
-    if (argc != 2) {
-        printf("Usage: ./stats file.txt\n");
+    if (argc < 2) {
+        printf("Usage: ./stats <file> [options]");
         return 1;
     }
 
-    file = fopen(argv[1], "r");
+    for (int idx = 1; idx < argc; idx++) {
+        if (file == NULL) {
+            file = fopen(argv[idx], "r");
+        }
+        if (file != NULL) {
+            argv[idx] = NULL;
+            break;
+        }
+    }
 
     if (file == NULL) {
         printf("Couldn't open the file %s\n", argv[1]);
@@ -69,6 +76,27 @@ int main(int argc, char *argv[]) {
     }
     if (isnan(coleman_liau) || isinf(coleman_liau)) {
         coleman_liau = 100;
+    }
+
+    for (int idx = 0; idx < argc; idx++) {
+        char *arg = argv[idx];
+        if (arg == NULL) {
+            continue;
+        } else if (strcmp(arg, "-words") == 0 || strcmp(arg, "-w") == 0) {
+            printf("Words: %i\n", total.words);
+        } else if (strcmp(arg, "-chars") == 0 || strcmp(arg, "-c") == 0) {
+            printf("Number of characters: %i\n", total.characters);
+        } else if (strcmp(arg, "-lines") == 0 || strcmp(arg, "-l") == 0) {
+            printf("Number of lines: %i\n", total.lines);
+        } else if (strcmp(arg, "-sen") == 0 || strcmp(arg, "-s") == 0) {
+            printf("Number of sentences: %i\n", total.sentences);
+        } else if (strcmp(arg, "-par") == 0 || strcmp(arg, "-p") == 0) {
+            printf("Number of paragraphs: %i\n", total.paragraphs);
+        } else if (strcmp(arg, "-ari") == 0) {
+            printf("Readability (ARI formula): %.2f (%s)\n", ari, evaluate_readability(&ari));
+        } else if (strcmp(arg, "-col") == 0) {
+            printf("Readability (Coleman-Liau formula): %.2f (%s)\n", coleman_liau, evaluate_readability(&coleman_liau));
+        }
     }
 
     /* Show the stats */
@@ -144,7 +172,9 @@ int count_words(FILE *file) {
             in_word = true;
             btw_par = false;
             /* Detect the end of a sentence */
-        } else if ((character == '.' || character == '!' || character == '?') && previous_character != '.' && previous_character != '!' && previous_character != '?') {
+        } else if ((character == '.' || character == '!' || character == '?') &&
+                   previous_character != '.' && previous_character != '!' &&
+                   previous_character != '?') {
             in_word = false;
             total.sentences++;
         } else {
