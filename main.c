@@ -93,7 +93,13 @@ int main(int argc, char *argv[]) {
     }
 
     /* Show the stats */
-    print_stats(argv, argc);
+    if (argc == 2) {
+        print_stats((char *[]){"-words", "-sen", "-par", "-col"}, 4);
+        printf("\nTip: You can do | ./stats <file> [option] | if you want to "
+               "select the stats to show\n");
+    } else {
+        print_stats(argv, argc);
+    }
 
     fclose(file);
     return 0;
