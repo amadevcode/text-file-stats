@@ -7,29 +7,38 @@
 int byte_finder(const char character);
 int count_words(FILE *file);
 const char *evaluate_readability(float *readability);
+void print_stats(char *args[], int argc);
 
 /**
  * \brief             All stats of the file
  */
 typedef struct {
-    int characters; /*!< Number of characters in the file */
-    int words;      /*!< Number of words in the file */
-    int lines;      /*!< Number of lines in the file */
-    int sentences;  /*!< Number of sentences in the file */
-    int paragraphs; /*!< Number of paragraphs in the file */
+    int characters;     /*!< Number of characters in the file */
+    int words;          /*!< Number of words in the file */
+    int lines;          /*!< Number of lines in the file */
+    int sentences;      /*!< Number of sentences in the file */
+    int paragraphs;     /*!< Number of paragraphs in the file */
+    float ari;          /*!< Readability score of the file with ARI formula */
+    float coleman_liau; /*!< Readability score of the file with Coleman-Liau
+                        formula */
+    float avg_char_per_word;     /*!< Average characters per word */
+    float avg_word_per_sentence; /*!< Average words per sentences */
 } stats_t;
 
-stats_t total = {
+stats_t file_stats = {
     .characters = 0,
     .words = 0,
     .lines = 1,
     .sentences = 0,
     .paragraphs = 0,
+    .coleman_liau = 0,
+    .ari = 0,
+    .avg_char_per_word = 0,
+    .avg_word_per_sentence = 0,
 };
 
 int main(int argc, char *argv[]) {
-    FILE *file;
-    float avg_char_per_word, avg_word_per_sentence, coleman_liau, ari;
+    FILE *file = NULL;
 
     if (argc < 2) {
         printf("Usage: ./stats <file> [options]");
@@ -51,69 +60,78 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    total.words = count_words(file);
-    avg_char_per_word = (float)total.characters / total.words;
-    avg_word_per_sentence = (float)total.words / total.sentences;
+    file_stats.words = count_words(file);
+    file_stats.avg_char_per_word =
+        (float)file_stats.characters / file_stats.words;
+    file_stats.avg_word_per_sentence =
+        (float)file_stats.words / file_stats.sentences;
 
-    if (!(avg_char_per_word >= 0)) {
-        avg_char_per_word = 0;
+    if (!(file_stats.avg_char_per_word >= 0)) {
+        file_stats.avg_char_per_word = 0;
     }
-    if (!(avg_word_per_sentence >= 0)) {
-        avg_word_per_sentence = 0;
+    if (!(file_stats.avg_word_per_sentence >= 0)) {
+        file_stats.avg_word_per_sentence = 0;
     }
 
     /* Readability tests */
-    coleman_liau =
-        100 - ((0.0588 * ((float)total.characters / total.words * 100) -
-                0.296 * ((float)total.sentences / total.words * 100) - 15.8) /
-               16 * 100);
-    ari = 100 -
-          ((4.71 * avg_char_per_word + 0.5 * avg_word_per_sentence - 21.43) /
-           14 * 100);
+    file_stats.coleman_liau =
+        100 -
+        ((0.0588 * ((float)file_stats.characters / file_stats.words * 100) -
+          0.296 * ((float)file_stats.sentences / file_stats.words * 100) -
+          15.8) /
+         16 * 100);
+    file_stats.ari = 100 - ((4.71 * file_stats.avg_char_per_word +
+                             0.5 * file_stats.avg_word_per_sentence - 21.43) /
+                            14 * 100);
 
-    if (avg_char_per_word == 0 && avg_word_per_sentence == 0) {
-        ari = 100;
+    if (file_stats.avg_char_per_word == 0 &&
+        file_stats.avg_word_per_sentence == 0) {
+        file_stats.ari = 100;
     }
-    if (isnan(coleman_liau) || isinf(coleman_liau)) {
-        coleman_liau = 100;
-    }
-
-    for (int idx = 0; idx < argc; idx++) {
-        char *arg = argv[idx];
-        if (arg == NULL) {
-            continue;
-        } else if (strcmp(arg, "-words") == 0 || strcmp(arg, "-w") == 0) {
-            printf("Words: %i\n", total.words);
-        } else if (strcmp(arg, "-chars") == 0 || strcmp(arg, "-c") == 0) {
-            printf("Number of characters: %i\n", total.characters);
-        } else if (strcmp(arg, "-lines") == 0 || strcmp(arg, "-l") == 0) {
-            printf("Number of lines: %i\n", total.lines);
-        } else if (strcmp(arg, "-sen") == 0 || strcmp(arg, "-s") == 0) {
-            printf("Number of sentences: %i\n", total.sentences);
-        } else if (strcmp(arg, "-par") == 0 || strcmp(arg, "-p") == 0) {
-            printf("Number of paragraphs: %i\n", total.paragraphs);
-        } else if (strcmp(arg, "-ari") == 0) {
-            printf("Readability (ARI formula): %.2f (%s)\n", ari, evaluate_readability(&ari));
-        } else if (strcmp(arg, "-col") == 0) {
-            printf("Readability (Coleman-Liau formula): %.2f (%s)\n", coleman_liau, evaluate_readability(&coleman_liau));
-        }
+    if (isnan(file_stats.coleman_liau) || isinf(file_stats.coleman_liau)) {
+        file_stats.coleman_liau = 100;
     }
 
     /* Show the stats */
-    printf("Words: %i\n"
-           "Avg. characters per word: %.2f\n"
-           "Avg. words per sentence: %.2f\n"
-           "Number of lines: %i\n"
-           "Number of sentences: %i\n"
-           "Number of paragraphs: %i\n"
-           "Readability (ARI formula): %.2f (%s)\n"
-           "Readability (Coleman-Liau formula): %.2f (%s)\n",
-           total.words, avg_char_per_word, avg_word_per_sentence, total.lines,
-           total.sentences, total.paragraphs, ari, evaluate_readability(&ari),
-           coleman_liau, evaluate_readability(&coleman_liau));
+    print_stats(argv, argc);
 
     fclose(file);
     return 0;
+}
+
+/**
+ * \brief             Prints the stats of the file
+ * \param[in]         args: Arguments of the command
+ * \param[in]         argc: Number of arguments of the command
+ */
+void print_stats(char *args[], int argc) {
+    char *all_stats[] = {"-w", "-c", "-l", "-s", "-p", "-ari", "-col"};
+    char *arg;
+    for (int idx = 0; idx < argc; idx++) {
+        arg = args[idx];
+        if (arg == NULL) {
+            continue;
+        } else if (strcmp(arg, "-words") == 0 || strcmp(arg, "-w") == 0) {
+            printf("Words: %i\n", file_stats.words);
+        } else if (strcmp(arg, "-chars") == 0 || strcmp(arg, "-c") == 0) {
+            printf("Number of characters: %i\n", file_stats.characters);
+        } else if (strcmp(arg, "-lines") == 0 || strcmp(arg, "-l") == 0) {
+            printf("Number of lines: %i\n", file_stats.lines);
+        } else if (strcmp(arg, "-sen") == 0 || strcmp(arg, "-s") == 0) {
+            printf("Number of sentences: %i\n", file_stats.sentences);
+        } else if (strcmp(arg, "-par") == 0 || strcmp(arg, "-p") == 0) {
+            printf("Number of paragraphs: %i\n", file_stats.paragraphs);
+        } else if (strcmp(arg, "-ari") == 0) {
+            printf("Readability (ARI formula): %.2f (%s)\n", file_stats.ari,
+                   evaluate_readability(&file_stats.ari));
+        } else if (strcmp(arg, "-col") == 0) {
+            printf("Readability (Coleman-Liau formula): %.2f (%s)\n",
+                   file_stats.coleman_liau,
+                   evaluate_readability(&file_stats.coleman_liau));
+        } else if (strcmp(arg, "-all-stats") == 0) {
+            print_stats(all_stats, sizeof(all_stats) / sizeof(all_stats[0]));
+        }
+    }
 }
 
 /**
@@ -164,7 +182,7 @@ int count_words(FILE *file) {
 
             /* detect whether it is a continuation of a multi-byte character */
             if (bytes_left == 0) {
-                total.characters++;
+                file_stats.characters++;
             } else {
                 bytes_left--;
             }
@@ -176,22 +194,22 @@ int count_words(FILE *file) {
                    previous_character != '.' && previous_character != '!' &&
                    previous_character != '?') {
             in_word = false;
-            total.sentences++;
+            file_stats.sentences++;
         } else {
             in_word = false;
         }
 
         /* Newline */
         if (character == '\n' || isspace(character)) {
-            total.lines++;
+            file_stats.lines++;
 
             /* Continuation of a word, remove the added word */
             if (previous_character == '-') {
                 n_of_words--;
                 /* New paragraph */
             } else if (previous_character == '\n' && !btw_par &&
-                       total.characters != 0) {
-                total.paragraphs++;
+                       file_stats.characters != 0) {
+                file_stats.paragraphs++;
                 btw_par = true;
             }
         }
@@ -201,12 +219,12 @@ int count_words(FILE *file) {
 
     /* End of a paragraph at the end of the file */
     if (previous_character && !btw_par) {
-        total.paragraphs++;
+        file_stats.paragraphs++;
     }
 
     /* Set the paragraph count to 0 if there is only newlines */
-    if (total.characters == 0) {
-        total.paragraphs = 0;
+    if (file_stats.characters == 0) {
+        file_stats.paragraphs = 0;
     }
     return n_of_words;
 }
