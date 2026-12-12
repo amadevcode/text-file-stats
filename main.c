@@ -5,22 +5,22 @@
 #include <string.h>
 
 int byte_finder(const char character);
-int count_words(FILE *file);
-const char *evaluate_readability(float *readability);
-void print_stats(char *args[], int argc);
+int count_words(FILE* file);
+const char* evaluate_readability(float* readability);
+void print_stats(char* args[], int argc);
 
 /**
  * \brief             All stats of the file
  */
 typedef struct {
-    int characters;     /*!< Number of characters in the file */
-    int words;          /*!< Number of words in the file */
-    int lines;          /*!< Number of lines in the file */
-    int sentences;      /*!< Number of sentences in the file */
-    int paragraphs;     /*!< Number of paragraphs in the file */
-    float ari;          /*!< Readability score of the file with ARI formula */
-    float coleman_liau; /*!< Readability score of the file with Coleman-Liau
-                        formula */
+    int characters;              /*!< Number of characters in the file */
+    int words;                   /*!< Number of words in the file */
+    int lines;                   /*!< Number of lines in the file */
+    int sentences;               /*!< Number of sentences in the file */
+    int paragraphs;              /*!< Number of paragraphs in the file */
+    float ari;                   /*!< Readability score of the file with ARI formula */
+    float coleman_liau;          /*!< Readability score of the file with Coleman-Liau
+                                 formula */
     float avg_char_per_word;     /*!< Average characters per word */
     float avg_word_per_sentence; /*!< Average words per sentences */
 } stats_t;
@@ -37,8 +37,9 @@ stats_t file_stats = {
     .avg_word_per_sentence = 0,
 };
 
-int main(int argc, char *argv[]) {
-    FILE *file = NULL;
+int
+main(int argc, char* argv[]) {
+    FILE* file = NULL;
 
     if (argc < 2) {
         printf("Usage: ./stats <file> [options]");
@@ -61,10 +62,8 @@ int main(int argc, char *argv[]) {
     }
 
     file_stats.words = count_words(file);
-    file_stats.avg_char_per_word =
-        (float)file_stats.characters / file_stats.words;
-    file_stats.avg_word_per_sentence =
-        (float)file_stats.words / file_stats.sentences;
+    file_stats.avg_char_per_word = (float)file_stats.characters / file_stats.words;
+    file_stats.avg_word_per_sentence = (float)file_stats.words / file_stats.sentences;
 
     if (!(file_stats.avg_char_per_word >= 0)) {
         file_stats.avg_char_per_word = 0;
@@ -74,18 +73,15 @@ int main(int argc, char *argv[]) {
     }
 
     /* Readability tests */
-    file_stats.coleman_liau =
-        100 -
-        ((0.0588 * ((float)file_stats.characters / file_stats.words * 100) -
-          0.296 * ((float)file_stats.sentences / file_stats.words * 100) -
-          15.8) /
-         16 * 100);
-    file_stats.ari = 100 - ((4.71 * file_stats.avg_char_per_word +
-                             0.5 * file_stats.avg_word_per_sentence - 21.43) /
-                            14 * 100);
+    file_stats.coleman_liau = 100
+                              - ((0.0588 * ((float)file_stats.characters / file_stats.words * 100)
+                                  - 0.296 * ((float)file_stats.sentences / file_stats.words * 100) - 15.8)
+                                 / 16 * 100);
+    file_stats.ari = 100
+                     - ((4.71 * file_stats.avg_char_per_word + 0.5 * file_stats.avg_word_per_sentence - 21.43) / 14
+                        * 100);
 
-    if (file_stats.avg_char_per_word == 0 &&
-        file_stats.avg_word_per_sentence == 0) {
+    if (file_stats.avg_char_per_word == 0 && file_stats.avg_word_per_sentence == 0) {
         file_stats.ari = 100;
     }
     if (isnan(file_stats.coleman_liau) || isinf(file_stats.coleman_liau)) {
@@ -94,7 +90,7 @@ int main(int argc, char *argv[]) {
 
     /* Show the stats */
     if (argc == 2) {
-        print_stats((char *[]){"-words", "-sen", "-par", "-col"}, 4);
+        print_stats((char*[]){"-words", "-sen", "-par", "-col"}, 4);
         printf("\nTip: You can do | ./stats <file> [option] | if you want to "
                "select the stats to show\n");
     } else {
@@ -110,9 +106,10 @@ int main(int argc, char *argv[]) {
  * \param[in]         args: Arguments of the command
  * \param[in]         argc: Number of arguments of the command
  */
-void print_stats(char *args[], int argc) {
-    char *all_stats[] = {"-w", "-c", "-l", "-s", "-p", "-ari", "-col"};
-    char *arg;
+void
+print_stats(char* args[], int argc) {
+    char* all_stats[] = {"-w", "-c", "-l", "-s", "-p", "-ari", "-col"};
+    char* arg;
     for (int idx = 0; idx < argc; idx++) {
         arg = args[idx];
         if (arg == NULL) {
@@ -128,11 +125,9 @@ void print_stats(char *args[], int argc) {
         } else if (strcmp(arg, "-par") == 0 || strcmp(arg, "-p") == 0) {
             printf("Number of paragraphs: %i\n", file_stats.paragraphs);
         } else if (strcmp(arg, "-ari") == 0) {
-            printf("Readability (ARI formula): %.2f (%s)\n", file_stats.ari,
-                   evaluate_readability(&file_stats.ari));
+            printf("Readability (ARI formula): %.2f (%s)\n", file_stats.ari, evaluate_readability(&file_stats.ari));
         } else if (strcmp(arg, "-col") == 0) {
-            printf("Readability (Coleman-Liau formula): %.2f (%s)\n",
-                   file_stats.coleman_liau,
+            printf("Readability (Coleman-Liau formula): %.2f (%s)\n", file_stats.coleman_liau,
                    evaluate_readability(&file_stats.coleman_liau));
         } else if (strcmp(arg, "-all-stats") == 0) {
             print_stats(all_stats, sizeof(all_stats) / sizeof(all_stats[0]));
@@ -145,7 +140,8 @@ void print_stats(char *args[], int argc) {
  * \param[in]         character: Character for which the size must be determined
  * \return            Returns the size in bytes of an UTF-8 character
  */
-int byte_finder(const char character) {
+int
+byte_finder(const char character) {
     if ((0b10000000 & character) == 0) {
         return 1;
     } else if ((0b11100000 & character) == 0b11000000) {
@@ -165,7 +161,8 @@ int byte_finder(const char character) {
  * \param[out]        file: The file to read
  * \return            Returns the total number of words in a file
  */
-int count_words(FILE *file) {
+int
+count_words(FILE* file) {
     if (file == NULL) {
         return 0;
     }
@@ -196,9 +193,8 @@ int count_words(FILE *file) {
             in_word = true;
             btw_par = false;
             /* Detect the end of a sentence */
-        } else if ((character == '.' || character == '!' || character == '?') &&
-                   previous_character != '.' && previous_character != '!' &&
-                   previous_character != '?') {
+        } else if ((character == '.' || character == '!' || character == '?') && previous_character != '.'
+                   && previous_character != '!' && previous_character != '?') {
             in_word = false;
             file_stats.sentences++;
         } else {
@@ -213,8 +209,7 @@ int count_words(FILE *file) {
             if (previous_character == '-') {
                 n_of_words--;
                 /* New paragraph */
-            } else if (previous_character == '\n' && !btw_par &&
-                       file_stats.characters != 0) {
+            } else if (previous_character == '\n' && !btw_par && file_stats.characters != 0) {
                 file_stats.paragraphs++;
                 btw_par = true;
             }
@@ -242,7 +237,8 @@ int count_words(FILE *file) {
  * 100
  * \return          Returns a string that describes the readability score
  */
-const char *evaluate_readability(float *readability) {
+const char*
+evaluate_readability(float* readability) {
     if (*readability > 100) {
         *readability = 100;
     } else if (*readability < 0) {
