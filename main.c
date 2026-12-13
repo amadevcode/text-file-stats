@@ -52,17 +52,16 @@ main(int argc, char* argv[]) {
             if (file != NULL) {
                 argv[idx] = NULL;
             }
-        }
-        if (strcmp(argv[idx], "-h") == 0 || strcmp(argv[idx], "-help") == 0) {
+        } else if (strcmp(argv[idx], "-h") == 0 || strcmp(argv[idx], "-help") == 0) {
             printf("Usage: ./stats <file> [options]\nOPTIONS\n"
-                "\t-c, -chars Show the number of characters in a file\n"
-                "\t-w, -words Show the number of words in a file\n"
-                "\t-l, -lines Show the number of lines in a file\n"
-                "\t-s, -sen   Show the number of sentences in a file\n"
-                "\t-p, -par   Show the number of paragraphs in a file\n"
-                "\t-ari       Calculate the readability of a file with the ARI formula\n"
-                "\t-col       Calculate the readability of a file with the Coleman-Liau formula\n"
-                "\t-all-stats Show all of the stats of the file\n");
+                   "\t-c, -chars Show the number of characters in a file\n"
+                   "\t-w, -words Show the number of words in a file\n"
+                   "\t-l, -lines Show the number of lines in a file\n"
+                   "\t-s, -sen   Show the number of sentences in a file\n"
+                   "\t-p, -par   Show the number of paragraphs in a file\n"
+                   "\t-ari       Calculate the readability of a file with the ARI formula\n"
+                   "\t-col       Calculate the readability of a file with the Coleman-Liau formula\n"
+                   "\t-all-stats Show all of the stats of the file\n");
             if (file != NULL) {
                 fclose(file);
             }
