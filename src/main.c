@@ -62,7 +62,7 @@ formats_t stats_format = {
 int
 main(int argc, char* argv[]) {
     FILE* file = NULL;
-    char *arg, *previous_arg;
+    char *arg = argv[1], *previous_arg = "";
 
     if (argc < 2) {
         fprintf(stderr, "Usage: ./stats <file> [options]");
@@ -91,17 +91,17 @@ main(int argc, char* argv[]) {
                 fclose(file);
             }
             return 1;
-        } else if (verify_flag(previous_arg) == true) {
+        } else if (verify_flag(previous_arg) || verify_flag(arg)) {
         } else if (file == NULL) {
             file = fopen(arg, "r");
             if (file != NULL) {
-                arg = NULL;
+                arg = "";
             }
         }
     }
 
     if (file == NULL) {
-        fprintf(stderr, "Error: Couldn't open the file %s\n", argv[1]);
+        fprintf(stderr, "Error: Couldn't open the file\n");
         return 1;
     }
 
