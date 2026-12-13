@@ -51,7 +51,7 @@ stats_t file_stats = {
 };
 
 formats_t stats_format = {
-    .terminal = false,
+    .terminal = true,
     .text = false,
     .json = false,
     .csv = false,
@@ -80,7 +80,7 @@ main(int argc, char* argv[]) {
                    "\t--ari           Calculate the readability of a file with the ARI formula\n"
                    "\t--col           Calculate the readability of a file with the Coleman-Liau formula\n"
                    "\t--all           Show all of the stats of the file\n"
-                   "\t--terminal      Print all the stats directly in the terminal\n"
+                   "\t--no-terminal   Print all the stats directly in the terminal\n"
                    "\t--text [file]   Print all the stats in a .txt file\n"
                    "\t--json [file]   Show all the stats in a .json file\n"
                    "\t--csv [file]    Show all the stats in a .csv file\n"
@@ -181,8 +181,8 @@ print_stats(char* args[], int argc) {
 
 bool
 verify_flag(char* arg) {
-    if (strcmp(arg, "--terminal") == 0) {
-        stats_format.terminal = true;
+    if (strcmp(arg, "--no-terminal") == 0) {
+        stats_format.terminal = false;
         return true;
     } else if (strcmp(arg, "--text") == 0) {
         stats_format.text = true;
