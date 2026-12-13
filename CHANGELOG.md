@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.2] - 2026-12-13
+
+### Fixed
+- Verification of args better order.
+- Stop counting every space like a newline.
+- Change `byte_finder` to take an int like argument.
+- Initialize `previous_character` to 0 to avoid strange comparisons.
+
 ## [2.0.1] - 2026-12-13
 
 ### Added
