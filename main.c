@@ -42,22 +42,27 @@ main(int argc, char* argv[]) {
     FILE* file = NULL;
 
     if (argc < 2) {
-        printf("Usage: ./stats <file> [options]");
+        fprintf(stderr, "Usage: ./stats <file> [options]");
         return 1;
     }
 
     for (int idx = 1; idx < argc; idx++) {
         if (file == NULL) {
             file = fopen(argv[idx], "r");
+            if (file != NULL) {
+                argv[idx] = NULL;
+            }
         }
-        if (file != NULL) {
-            argv[idx] = NULL;
-            break;
+        if (strcmp(argv[idx], "-h") == 0 || strcmp(argv[idx], "-help") == 0) {
+            if (file != NULL) {
+                fclose(file);
+            }
+            return 1;
         }
     }
 
     if (file == NULL) {
-        printf("Couldn't open the file %s\n", argv[1]);
+        fprintf(stderr, "Error: Couldn't open the file %s\n", argv[1]);
         return 1;
     }
 
