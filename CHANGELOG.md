@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.1] - 2026-12-13
+
+### Added
+- Added [src](src/) folder for source files.
+
+### Changed
+- Refining changelog.
+- Moving [main.c](src/main.c) in [src](src/).
+- Changing command in [README](README.md), because [main.c](src/main.c) location changed.
+
+### Fixed
+- Blocking ARI formula possible `inf` or `nan` result.
+
 ## [2.0.0] - 2026-12-13
 
 ### Added
