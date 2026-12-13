@@ -227,6 +227,11 @@ count_words(FILE* file) {
     if (file_stats.characters == 0) {
         file_stats.paragraphs = 0;
     }
+
+    if (n_of_words < 0) {
+        n_of_words = 0;
+    }
+
     return n_of_words;
 }
 
