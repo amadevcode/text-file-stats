@@ -2,13 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.0.0] - 2026-12-13
+
+### Added
+- Adding `--help` flag.
+
+### Changed
+- Printing errors in stderr.
+- Switch to GNU-style flags.
+
+### Fixed
+- Fixed segmentation fault caused by a `NULL` value in an array.
+
 ### [1.1.1] - 2026-12-12
 
 #### Fixed
 - Switching the program to the MaJerle style.
 - Words with dashes counted too many times.
-- Words only with dashes are counted
-- Negative number of words
+- Words only with dashes are counted.
+- Negative number of words.
 
 ### [1.1.0] - 2026-12-07
 
