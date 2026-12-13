@@ -47,12 +47,7 @@ main(int argc, char* argv[]) {
     }
 
     for (int idx = 1; idx < argc; idx++) {
-        if (file == NULL) {
-            file = fopen(argv[idx], "r");
-            if (file != NULL) {
-                argv[idx] = NULL;
-            }
-        } else if (strcmp(argv[idx], "-h") == 0 || strcmp(argv[idx], "--help") == 0) {
+        if (strcmp(argv[idx], "-h") == 0 || strcmp(argv[idx], "--help") == 0) {
             printf("Usage: ./stats <file> [options]\n\nOPTIONS\n"
                    "\t-c, --chars Show the number of characters in a file\n"
                    "\t-w, --words Show the number of words in a file\n"
@@ -66,6 +61,11 @@ main(int argc, char* argv[]) {
                 fclose(file);
             }
             return 1;
+        } else if (file == NULL) {
+            file = fopen(argv[idx], "r");
+            if (file != NULL) {
+                argv[idx] = NULL;
+            }
         }
     }
 
