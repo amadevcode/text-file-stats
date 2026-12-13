@@ -94,7 +94,7 @@ main(int argc, char* argv[]) {
                      - ((4.71 * file_stats.avg_char_per_word + 0.5 * file_stats.avg_word_per_sentence - 21.43) / 14
                         * 100);
 
-    if (file_stats.avg_char_per_word == 0 && file_stats.avg_word_per_sentence == 0) {
+    if (isnan(file_stats.ari) || isinf(file_stats.ari)) {
         file_stats.ari = 100;
     }
     if (isnan(file_stats.coleman_liau) || isinf(file_stats.coleman_liau)) {
