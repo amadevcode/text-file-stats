@@ -52,16 +52,16 @@ main(int argc, char* argv[]) {
             if (file != NULL) {
                 argv[idx] = NULL;
             }
-        } else if (strcmp(argv[idx], "-h") == 0 || strcmp(argv[idx], "-help") == 0) {
-            printf("Usage: ./stats <file> [options]\nOPTIONS\n"
-                   "\t-c, -chars Show the number of characters in a file\n"
-                   "\t-w, -words Show the number of words in a file\n"
-                   "\t-l, -lines Show the number of lines in a file\n"
-                   "\t-s, -sen   Show the number of sentences in a file\n"
-                   "\t-p, -par   Show the number of paragraphs in a file\n"
-                   "\t-ari       Calculate the readability of a file with the ARI formula\n"
-                   "\t-col       Calculate the readability of a file with the Coleman-Liau formula\n"
-                   "\t-all-stats Show all of the stats of the file\n");
+        } else if (strcmp(argv[idx], "-h") == 0 || strcmp(argv[idx], "--help") == 0) {
+            printf("Usage: ./stats <file> [options]\n\nOPTIONS\n"
+                   "\t-c, --chars Show the number of characters in a file\n"
+                   "\t-w, --words Show the number of words in a file\n"
+                   "\t-l, --lines Show the number of lines in a file\n"
+                   "\t-s, --sen   Show the number of sentences in a file\n"
+                   "\t-p, --par   Show the number of paragraphs in a file\n"
+                   "\t--ari       Calculate the readability of a file with the ARI formula\n"
+                   "\t--col       Calculate the readability of a file with the Coleman-Liau formula\n"
+                   "\t--all       Show all of the stats of the file\n");
             if (file != NULL) {
                 fclose(file);
             }
@@ -103,7 +103,7 @@ main(int argc, char* argv[]) {
 
     /* Show the stats */
     if (argc == 2) {
-        print_stats((char*[]){"-words", "-sen", "-par", "-col"}, 4);
+        print_stats((char*[]){"--words", "--sen", "--par", "--col"}, 4);
         printf("\nTip: You can do | ./stats <file> [option] | if you want to "
                "select the stats to show\n");
     } else {
@@ -121,28 +121,28 @@ main(int argc, char* argv[]) {
  */
 void
 print_stats(char* args[], int argc) {
-    char* all_stats[] = {"-w", "-c", "-l", "-s", "-p", "-ari", "-col"};
+    char* all_stats[] = {"-w", "-c", "-l", "-s", "-p", "--ari", "--col"};
     char* arg;
     for (int idx = 0; idx < argc; idx++) {
         arg = args[idx];
         if (arg == NULL) {
             continue;
-        } else if (strcmp(arg, "-words") == 0 || strcmp(arg, "-w") == 0) {
+        } else if (strcmp(arg, "--words") == 0 || strcmp(arg, "-w") == 0) {
             printf("Words: %i\n", file_stats.words);
-        } else if (strcmp(arg, "-chars") == 0 || strcmp(arg, "-c") == 0) {
+        } else if (strcmp(arg, "--chars") == 0 || strcmp(arg, "-c") == 0) {
             printf("Number of characters: %i\n", file_stats.characters);
-        } else if (strcmp(arg, "-lines") == 0 || strcmp(arg, "-l") == 0) {
+        } else if (strcmp(arg, "--lines") == 0 || strcmp(arg, "-l") == 0) {
             printf("Number of lines: %i\n", file_stats.lines);
-        } else if (strcmp(arg, "-sen") == 0 || strcmp(arg, "-s") == 0) {
+        } else if (strcmp(arg, "--sen") == 0 || strcmp(arg, "-s") == 0) {
             printf("Number of sentences: %i\n", file_stats.sentences);
-        } else if (strcmp(arg, "-par") == 0 || strcmp(arg, "-p") == 0) {
+        } else if (strcmp(arg, "--par") == 0 || strcmp(arg, "-p") == 0) {
             printf("Number of paragraphs: %i\n", file_stats.paragraphs);
-        } else if (strcmp(arg, "-ari") == 0) {
+        } else if (strcmp(arg, "--ari") == 0) {
             printf("Readability (ARI formula): %.2f (%s)\n", file_stats.ari, evaluate_readability(&file_stats.ari));
-        } else if (strcmp(arg, "-col") == 0) {
+        } else if (strcmp(arg, "--col") == 0) {
             printf("Readability (Coleman-Liau formula): %.2f (%s)\n", file_stats.coleman_liau,
                    evaluate_readability(&file_stats.coleman_liau));
-        } else if (strcmp(arg, "-all-stats") == 0) {
+        } else if (strcmp(arg, "--all") == 0) {
             print_stats(all_stats, sizeof(all_stats) / sizeof(all_stats[0]));
         }
     }
