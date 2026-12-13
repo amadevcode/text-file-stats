@@ -25,6 +25,18 @@ typedef struct {
     float avg_word_per_sentence; /*!< Average words per sentences */
 } stats_t;
 
+/**
+ * \brief             All possible modes
+ */
+typedef struct {
+    bool terminal; /*!< Terminal mode indicator */
+    bool text;     /*!< Text file mode indicator */
+    bool json;     /*!< Json mode indicator */
+    bool csv;      /*!< Csv mode indicator */
+    bool yaml;     /*!< Yaml mode indicator */
+    bool web;      /*!< Web mode indicator */
+} formats_t;
+
 stats_t file_stats = {
     .characters = 0,
     .words = 0,
@@ -35,6 +47,15 @@ stats_t file_stats = {
     .ari = 0,
     .avg_char_per_word = 0,
     .avg_word_per_sentence = 0,
+};
+
+formats_t stats_format = {
+    .terminal = true,
+    .text = false,
+    .json = false,
+    .csv = false,
+    .yaml = false,
+    .web = false,
 };
 
 int
