@@ -182,7 +182,7 @@ count_words(FILE* file) {
 
     int n_of_words = 0;
     int bytes_left = 0;
-    signed int previous_character, character = 0;
+    signed int previous_character = 0, character = 0;
     bool in_word = false;
     bool btw_par = false;
 
