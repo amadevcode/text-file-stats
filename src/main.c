@@ -216,7 +216,9 @@ count_words(FILE* file) {
 
         /* Newline */
         if (character == '\n' || isspace(character)) {
-            file_stats.lines++;
+            if (character == '\n') {
+                file_stats.lines++;
+            }
 
             /* Continuation of a word, remove the added word */
             if (previous_character == '-') {
