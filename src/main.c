@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-int byte_finder(const char character);
+int byte_finder(const int character);
 int count_words(FILE* file);
 const char* evaluate_readability(float* readability);
 void print_stats(char* args[], int argc);
@@ -154,7 +154,7 @@ print_stats(char* args[], int argc) {
  * \return            Returns the size in bytes of an UTF-8 character
  */
 int
-byte_finder(const char character) {
+byte_finder(const int character) {
     if ((0b10000000 & character) == 0) {
         return 1;
     } else if ((0b11100000 & character) == 0b11000000) {
