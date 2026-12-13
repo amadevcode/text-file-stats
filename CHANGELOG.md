@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+### [1.1.1] - 2026-12-12
+
+#### Fixed
+- Switching the program to the MaJerle style.
+- Words with dashes counted too many times.
+- Words only with dashes are counted
+- Negative number of words
+
 ### [1.1.0] - 2026-12-07
 
 #### Added
