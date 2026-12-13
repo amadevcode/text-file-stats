@@ -50,7 +50,7 @@ stats_t file_stats = {
 };
 
 formats_t stats_format = {
-    .terminal = true,
+    .terminal = false,
     .text = false,
     .json = false,
     .csv = false,
@@ -70,14 +70,21 @@ main(int argc, char* argv[]) {
     for (int idx = 1; idx < argc; idx++) {
         if (strcmp(argv[idx], "-h") == 0 || strcmp(argv[idx], "--help") == 0) {
             printf("Usage: ./stats <file> [options]\n\nOPTIONS\n"
-                   "\t-c, --chars Show the number of characters in a file\n"
-                   "\t-w, --words Show the number of words in a file\n"
-                   "\t-l, --lines Show the number of lines in a file\n"
-                   "\t-s, --sen   Show the number of sentences in a file\n"
-                   "\t-p, --par   Show the number of paragraphs in a file\n"
-                   "\t--ari       Calculate the readability of a file with the ARI formula\n"
-                   "\t--col       Calculate the readability of a file with the Coleman-Liau formula\n"
-                   "\t--all       Show all of the stats of the file\n");
+                   "\t-c, --chars     Show the number of characters in a file\n"
+                   "\t-w, --words     Show the number of words in a file\n"
+                   "\t-l, --lines     Show the number of lines in a file\n"
+                   "\t-s, --sen       Show the number of sentences in a file\n"
+                   "\t-p, --par       Show the number of paragraphs in a file\n"
+                   "\t--ari           Calculate the readability of a file with the ARI formula\n"
+                   "\t--col           Calculate the readability of a file with the Coleman-Liau formula\n"
+                   "\t--all           Show all of the stats of the file\n"
+                   "\t--terminal      Print all the stats directly in the terminal\n"
+                   "\t--text [file]   Print all the stats in a .txt file\n"
+                   "\t--json [file]   Show all the stats in a .json file\n"
+                   "\t--csv [file]    Show all the stats in a .csv file\n"
+                   "\t--yaml [file]   Show all the stats in a .yml file\n"
+                   "\t--web [folder]  Show all the stats in a web interface\n"
+                   "\n");
             if (file != NULL) {
                 fclose(file);
             }
