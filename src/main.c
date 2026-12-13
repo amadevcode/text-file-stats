@@ -8,6 +8,7 @@ int byte_finder(const int character);
 int count_words(FILE* file);
 const char* evaluate_readability(float* readability);
 void print_stats(char* args[], int argc);
+bool verify_flag(char* arg);
 
 /**
  * \brief             All stats of the file
@@ -61,14 +62,15 @@ formats_t stats_format = {
 int
 main(int argc, char* argv[]) {
     FILE* file = NULL;
+    char *arg, *previous_arg;
 
     if (argc < 2) {
         fprintf(stderr, "Usage: ./stats <file> [options]");
         return 1;
     }
 
-    for (int idx = 1; idx < argc; idx++) {
-        if (strcmp(argv[idx], "-h") == 0 || strcmp(argv[idx], "--help") == 0) {
+    for (int idx = 1; idx < argc; idx++, previous_arg = arg, arg = argv[idx]) {
+        if (strcmp(arg, "-h") == 0 || strcmp(arg, "--help") == 0) {
             printf("Usage: ./stats <file> [options]\n\nOPTIONS\n"
                    "\t-c, --chars     Show the number of characters in a file\n"
                    "\t-w, --words     Show the number of words in a file\n"
@@ -89,10 +91,11 @@ main(int argc, char* argv[]) {
                 fclose(file);
             }
             return 1;
+        } else if (verify_flag(previous_arg) == true) {
         } else if (file == NULL) {
-            file = fopen(argv[idx], "r");
+            file = fopen(arg, "r");
             if (file != NULL) {
-                argv[idx] = NULL;
+                arg = NULL;
             }
         }
     }
@@ -174,6 +177,30 @@ print_stats(char* args[], int argc) {
             print_stats(all_stats, sizeof(all_stats) / sizeof(all_stats[0]));
         }
     }
+}
+
+bool
+verify_flag(char* arg) {
+    if (strcmp(arg, "--terminal") == 0) {
+        stats_format.terminal = true;
+        return true;
+    } else if (strcmp(arg, "--text") == 0) {
+        stats_format.text = true;
+        return true;
+    } else if (strcmp(arg, "--json") == 0) {
+        stats_format.json = true;
+        return true;
+    } else if (strcmp(arg, "--csv") == 0) {
+        stats_format.csv = true;
+        return true;
+    } else if (strcmp(arg, "--yaml") == 0) {
+        stats_format.yaml = true;
+        return true;
+    } else if (strcmp(arg, "--web") == 0) {
+        stats_format.web = true;
+        return true;
+    }
+    return false;
 }
 
 /**
