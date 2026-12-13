@@ -176,7 +176,7 @@ count_words(FILE* file) {
     while ((character = fgetc(file)) != EOF) {
         if ((!isspace(character) && !ispunct(character)) || character == '-') {
             /* Word beginning detected */
-            if (in_word == false) {
+            if (in_word == false && character != '-') {
                 n_of_words++;
             }
 
