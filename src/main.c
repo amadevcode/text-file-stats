@@ -62,15 +62,17 @@ formats_t stats_format = {
 int
 main(int argc, char* argv[]) {
     FILE* file = NULL;
-    char *arg = argv[1], *previous_arg = "";
+    char *arg = argv[0], *previous_arg = "";
 
     if (argc < 2) {
         fprintf(stderr, "Usage: ./stats <file> [options]");
         return 1;
     }
 
-    for (int idx = 1; idx < argc; idx++, previous_arg = arg, arg = argv[idx]) {
+    for (int idx = 1; idx < argc; idx++) {
+        arg = argv[idx];
         if (strcmp(arg, "-h") == 0 || strcmp(arg, "--help") == 0) {
+            previous_arg = arg;
             printf("Usage: ./stats <file> [options]\n\nOPTIONS\n"
                    "\t-c, --chars     Show the number of characters in a file\n"
                    "\t-w, --words     Show the number of words in a file\n"
@@ -91,8 +93,13 @@ main(int argc, char* argv[]) {
                 fclose(file);
             }
             return 1;
-        } else if (verify_flag(previous_arg) || verify_flag(arg)) {
+        } else if (verify_flag(arg)) {
+            previous_arg = arg;
+            arg = "";
+        } else if (verify_flag(previous_arg)) {
+            previous_arg = arg;
         } else if (file == NULL) {
+            previous_arg = arg;
             file = fopen(arg, "r");
             if (file != NULL) {
                 arg = "";
