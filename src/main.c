@@ -9,6 +9,11 @@ int count_words(FILE* file);
 const char* evaluate_readability(float* readability);
 void print_stats(char* args[], int argc);
 bool verify_flag(char* arg);
+void text_stats();
+void json_stats();
+void csv_stats();
+void yaml_stats();
+void web_stats();
 
 /**
  * \brief             All stats of the file
@@ -27,16 +32,17 @@ typedef struct {
 } stats_t;
 
 /**
- * \brief             All possible modes
+ * \brief             Inidcate which stat the user wants to print
  */
 typedef struct {
-    bool terminal; /*!< Terminal mode indicator */
-    bool text;     /*!< Text file mode indicator */
-    bool json;     /*!< Json mode indicator */
-    bool csv;      /*!< Csv mode indicator */
-    bool yaml;     /*!< Yaml mode indicator */
-    bool web;      /*!< Web mode indicator */
-} formats_t;
+    bool characters;   /*!< Character flag indicator */
+    bool words;        /*!< Word flag indicator */
+    bool lines;        /*!< Line flag indicator */
+    bool sentences;    /*!< Sentence flag indicator */
+    bool paragraphs;   /*!< Paragraph flag indicator */
+    bool ari;          /*!< ARI readability score flag indicator */
+    bool coleman_liau; /*!< Coleman-Liau readability score flag indicator */
+} stats_present_t;
 
 stats_t file_stats = {
     .characters = 0,
@@ -50,13 +56,14 @@ stats_t file_stats = {
     .avg_word_per_sentence = 0,
 };
 
-formats_t stats_format = {
-    .terminal = true,
-    .text = false,
-    .json = false,
-    .csv = false,
-    .yaml = false,
-    .web = false,
+stats_present_t stats_present = {
+    .characters = false,
+    .words = false,
+    .lines = false,
+    .sentences = false,
+    .paragraphs = false,
+    .ari = false,
+    .coleman_liau = false,
 };
 
 int
@@ -165,46 +172,43 @@ print_stats(char* args[], int argc) {
         arg = args[idx];
         if (arg == NULL) {
             continue;
-        } else if (strcmp(arg, "--words") == 0 || strcmp(arg, "-w") == 0) {
-            printf("Words: %i\n", file_stats.words);
-        } else if (strcmp(arg, "--chars") == 0 || strcmp(arg, "-c") == 0) {
-            printf("Number of characters: %i\n", file_stats.characters);
-        } else if (strcmp(arg, "--lines") == 0 || strcmp(arg, "-l") == 0) {
-            printf("Number of lines: %i\n", file_stats.lines);
-        } else if (strcmp(arg, "--sen") == 0 || strcmp(arg, "-s") == 0) {
-            printf("Number of sentences: %i\n", file_stats.sentences);
-        } else if (strcmp(arg, "--par") == 0 || strcmp(arg, "-p") == 0) {
-            printf("Number of paragraphs: %i\n", file_stats.paragraphs);
-        } else if (strcmp(arg, "--ari") == 0) {
-            printf("Readability (ARI formula): %.2f (%s)\n", file_stats.ari, evaluate_readability(&file_stats.ari));
-        } else if (strcmp(arg, "--col") == 0) {
-            printf("Readability (Coleman-Liau formula): %.2f (%s)\n", file_stats.coleman_liau,
-                   evaluate_readability(&file_stats.coleman_liau));
-        } else if (strcmp(arg, "--all") == 0) {
-            print_stats(all_stats, sizeof(all_stats) / sizeof(all_stats[0]));
+        } else if (strcmp(arg, "--no-terminal") == 0) {
+
+        } else if (strcmp(arg, "--text") == 0) {
+
+        } else if (strcmp(arg, "--json") == 0) {
+
+        } else if (strcmp(arg, "--csv") == 0) {
+
+        } else if (strcmp(arg, "--yaml") == 0) {
+
+        } else if (strcmp(arg, "--web") == 0) {
         }
     }
 }
 
 bool
 verify_flag(char* arg) {
-    if (strcmp(arg, "--no-terminal") == 0) {
-        stats_format.terminal = false;
+    if (strcmp(arg, "--words") == 0 || strcmp(arg, "-w") == 0) {
+        stats_present.words = true;
         return true;
-    } else if (strcmp(arg, "--text") == 0) {
-        stats_format.text = true;
+    } else if (strcmp(arg, "--chars") == 0 || strcmp(arg, "-c") == 0) {
+        stats_present.characters = true;
         return true;
-    } else if (strcmp(arg, "--json") == 0) {
-        stats_format.json = true;
+    } else if (strcmp(arg, "--lines") == 0 || strcmp(arg, "-l") == 0) {
+        stats_present.lines = true;
         return true;
-    } else if (strcmp(arg, "--csv") == 0) {
-        stats_format.csv = true;
+    } else if (strcmp(arg, "--sen") == 0 || strcmp(arg, "-s") == 0) {
+        stats_present.sentences = true;
         return true;
-    } else if (strcmp(arg, "--yaml") == 0) {
-        stats_format.yaml = true;
+    } else if (strcmp(arg, "--par") == 0 || strcmp(arg, "-p") == 0) {
+        stats_present.paragraphs = true;
         return true;
-    } else if (strcmp(arg, "--web") == 0) {
-        stats_format.web = true;
+    } else if (strcmp(arg, "--ari") == 0) {
+        stats_present.ari = true;
+        return true;
+    } else if (strcmp(arg, "--col") == 0) {
+        stats_present.coleman_liau = true;
         return true;
     }
     return false;
@@ -349,3 +353,18 @@ evaluate_readability(float* readability) {
         return "";
     }
 }
+
+void
+text_stats() {}
+
+void
+json_stats() {}
+
+void
+csv_stats() {}
+
+void
+yaml_stats() {}
+
+void
+web_stats() {}
