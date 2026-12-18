@@ -9,10 +9,11 @@ int count_words(FILE* file);
 const char* evaluate_readability(float* readability);
 void print_stats(char* args[], int argc);
 bool verify_flag(char* arg);
-void text_stats();
-void json_stats();
-void csv_stats();
-void yaml_stats();
+void terminal_stats();
+void text_stats(FILE* file);
+void json_stats(FILE* file);
+void csv_stats(FILE* file);
+void yaml_stats(FILE* file);
 void web_stats();
 
 /**
@@ -102,14 +103,14 @@ main(int argc, char* argv[]) {
             return 1;
         } else if (verify_flag(arg)) {
             previous_arg = arg;
-            arg = "";
+            argv[idx] = "";
         } else if (verify_flag(previous_arg)) {
             previous_arg = arg;
         } else if (file == NULL) {
             previous_arg = arg;
             file = fopen(arg, "r");
             if (file != NULL) {
-                arg = "";
+                argv[idx] = "";
             }
         }
     }
@@ -166,24 +167,36 @@ main(int argc, char* argv[]) {
  */
 void
 print_stats(char* args[], int argc) {
-    char* all_stats[] = {"-w", "-c", "-l", "-s", "-p", "--ari", "--col"};
-    char* arg;
+    char *arg, *all_stats[] = {"-w", "-c", "-l", "-s", "-p", "--ari", "--col"};
+    FILE* file;
+    bool show_in_terminal = true;
     for (int idx = 0; idx < argc; idx++) {
         arg = args[idx];
-        if (arg == NULL) {
-            continue;
-        } else if (strcmp(arg, "--no-terminal") == 0) {
-
-        } else if (strcmp(arg, "--text") == 0) {
-
-        } else if (strcmp(arg, "--json") == 0) {
-
-        } else if (strcmp(arg, "--csv") == 0) {
-
-        } else if (strcmp(arg, "--yaml") == 0) {
-
+        if (arg != NULL && idx + 1 < argc && strchr(args[idx + 1], '.') == strrchr(args[idx + 1], '.')
+            && strchr(args[idx + 1], '.') != NULL) {
+            file = fopen(args[idx + 1], "wx");
+            if (file == NULL) {
+                file = fopen("file.txt", "w");
+            }
+            if (strcmp(arg, "--no-terminal") == 0) {
+                show_in_terminal = false;
+            } else if (strcmp(arg, "--text") == 0) {
+                text_stats(file);
+            } else if (strcmp(arg, "--json") == 0) {
+                json_stats(file);
+            } else if (strcmp(arg, "--csv") == 0) {
+                csv_stats(file);
+            } else if (strcmp(arg, "--yaml") == 0) {
+                yaml_stats(file);
+            }
         } else if (strcmp(arg, "--web") == 0) {
+            web_stats();
+        } else {
+            continue;
         }
+    }
+    if (show_in_terminal) {
+        terminal_stats();
     }
 }
 
@@ -355,16 +368,168 @@ evaluate_readability(float* readability) {
 }
 
 void
-text_stats() {}
+terminal_stats() {
+    if (stats_present.words) {
+        printf("Words: %i\n", file_stats.words);
+    }
+    if (stats_present.characters) {
+        printf("Number of characters: %i\n", file_stats.characters);
+    }
+    if (stats_present.lines) {
+        printf("Number of lines: %i\n", file_stats.lines);
+    }
+    if (stats_present.sentences) {
+        printf("Number of sentences: %i\n", file_stats.sentences);
+    }
+    if (stats_present.paragraphs) {
+        printf("Number of paragraphs: %i\n", file_stats.paragraphs);
+    }
+    if (stats_present.ari) {
+        printf("Readability (ARI formula): %.2f (%s)\n", file_stats.ari, evaluate_readability(&file_stats.ari));
+    }
+    if (stats_present.coleman_liau) {
+        printf("Readability (Coleman-Liau formula): %.2f (%s)\n", file_stats.coleman_liau,
+               evaluate_readability(&file_stats.coleman_liau));
+    }
+}
 
 void
-json_stats() {}
+text_stats(FILE* file) {
+    fprintf(file, "STATS OF A FILE\n\n");
+    if (stats_present.ari) {
+        fprintf(file, "\tReadability (ARI formula): %.2f (%s)\n", file_stats.ari,
+                evaluate_readability(&file_stats.ari));
+    }
+    if (stats_present.coleman_liau) {
+        fprintf(file, "\tReadability (Coleman-Liau formula): %.2f (%s)\n", file_stats.coleman_liau,
+                evaluate_readability(&file_stats.coleman_liau));
+    }
+    if (stats_present.characters) {
+        fprintf(file, "\tNumber of characters: %i\n", file_stats.characters);
+    }
+    if (stats_present.words) {
+        fprintf(file, "\tNumber of words: %i\n", file_stats.words);
+    }
+    if (stats_present.sentences) {
+        fprintf(file, "\tNumber of sentences: %i\n", file_stats.sentences);
+    }
+    if (stats_present.lines) {
+        fprintf(file, "\tNumber of lines: %i\n", file_stats.lines);
+    }
+    if (stats_present.paragraphs) {
+        fprintf(file, "\tNumber of paragraphs: %i\n", file_stats.paragraphs);
+    }
+}
 
 void
-csv_stats() {}
+json_stats(FILE* file) {
+    fprintf(file, "{\n\t\"stats\" : {");
+    if (stats_present.ari) {
+        fprintf(file, "\n\t\t\"Readability (ARI formula) (%s)\" : %.2f,", evaluate_readability(&file_stats.ari),
+                file_stats.ari);
+    }
+    if (stats_present.coleman_liau) {
+        fprintf(file, "\n\t\t\"Readability (Coleman-Liau formula) (%s)\" : %.2f,",
+                evaluate_readability(&file_stats.coleman_liau), file_stats.coleman_liau);
+    }
+    if (stats_present.characters) {
+        fprintf(file, "\n\t\t\"Number of characters\" : %i,", file_stats.characters);
+    }
+    if (stats_present.words) {
+        fprintf(file, "\n\t\t\"Number of words\" : %i,", file_stats.words);
+    }
+    if (stats_present.sentences) {
+        fprintf(file, "\n\t\t\"Number of sentences\" : %i,", file_stats.sentences);
+    }
+    if (stats_present.lines) {
+        fprintf(file, "\n\t\t\"Number of lines\" : %i,", file_stats.lines);
+    }
+    if (stats_present.paragraphs) {
+        fprintf(file, "\n\t\t\"Number of paragraphs\" : %i,", file_stats.paragraphs);
+    }
+    fseek(file, -1, SEEK_CUR);
+    fprintf(file, "\n\t}\n}");
+}
 
 void
-yaml_stats() {}
+csv_stats(FILE* file) {
+    if (stats_present.ari) {
+        fprintf(file, "Readability (ARI formula),");
+    }
+    if (stats_present.coleman_liau) {
+        fprintf(file, "Readability (Coleman-Liau formula),");
+    }
+    if (stats_present.characters) {
+        fprintf(file, "Number of characters,");
+    }
+    if (stats_present.words) {
+        fprintf(file, "Number of words,");
+    }
+    if (stats_present.sentences) {
+        fprintf(file, "Number of sentences,");
+    }
+    if (stats_present.lines) {
+        fprintf(file, "Number of lines,");
+    }
+    if (stats_present.paragraphs) {
+        fprintf(file, "Number of paragraphs,");
+    }
+
+    fprintf(file, "\n");
+
+    if (stats_present.ari) {
+        fprintf(file, "%.2f (%s),", file_stats.ari, evaluate_readability(&file_stats.ari));
+    }
+    if (stats_present.coleman_liau) {
+        fprintf(file, "%.2f (%s),", file_stats.coleman_liau, evaluate_readability(&file_stats.coleman_liau));
+    }
+    if (stats_present.characters) {
+        fprintf(file, "%i,", file_stats.characters);
+    }
+    if (stats_present.words) {
+        fprintf(file, "%i,", file_stats.words);
+    }
+    if (stats_present.sentences) {
+        fprintf(file, "%i,", file_stats.sentences);
+    }
+    if (stats_present.lines) {
+        fprintf(file, "%i,", file_stats.lines);
+    }
+    if (stats_present.paragraphs) {
+        fprintf(file, "%i,", file_stats.paragraphs);
+    }
+}
 
 void
-web_stats() {}
+yaml_stats(FILE* file) {
+    fprintf(file, "stats:");
+    if (stats_present.ari) {
+        fprintf(file, "\n  \"Readability (ARI formula) (%s)\": %.2f", evaluate_readability(&file_stats.ari),
+                file_stats.ari);
+    }
+    if (stats_present.coleman_liau) {
+        fprintf(file, "\n  \"Readability (Coleman-Liau formula) (%s)\": %.2f",
+                evaluate_readability(&file_stats.coleman_liau), file_stats.coleman_liau);
+    }
+    if (stats_present.characters) {
+        fprintf(file, "\n  \"Number of characters\": %i", file_stats.characters);
+    }
+    if (stats_present.words) {
+        fprintf(file, "\n  \"Number of words\": %i", file_stats.words);
+    }
+    if (stats_present.sentences) {
+        fprintf(file, "\n  \"Number of sentences\": %i", file_stats.sentences);
+    }
+    if (stats_present.lines) {
+        fprintf(file, "\n  \"Number of lines\": %i", file_stats.lines);
+    }
+    if (stats_present.paragraphs) {
+        fprintf(file, "\n  \"Number of paragraphs\": %i", file_stats.paragraphs);
+    }
+}
+
+void
+web_stats() {
+    FILE* stats_json = fopen("web-template/data/stats.json", "w");
+    json_stats(stats_json);
+}
