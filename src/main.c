@@ -9,12 +9,14 @@ int count_words(FILE* file);
 const char* evaluate_readability(float* readability);
 void print_stats(char* args[], int argc);
 bool verify_flag(char* arg);
+
+/* Show the stats */
+void csv_stats(FILE* file);
+void json_stats(FILE* file);
 void terminal_stats();
 void text_stats(FILE* file);
-void json_stats(FILE* file);
-void csv_stats(FILE* file);
-void yaml_stats(FILE* file);
 void web_stats();
+void yaml_stats(FILE* file);
 
 /**
  * \brief             All stats of the file
@@ -200,6 +202,11 @@ print_stats(char* args[], int argc) {
     }
 }
 
+/**
+ * \brief             Verify the flag of the command
+ * \param[in]         arg: Argument to verify
+ * \return            Returns true if a flag corresponds or false if not
+ */
 bool
 verify_flag(char* arg) {
     if (strcmp(arg, "--words") == 0 || strcmp(arg, "-w") == 0) {
@@ -367,6 +374,9 @@ evaluate_readability(float* readability) {
     }
 }
 
+/**
+ * \brief             Prints the stats of the file in the terminal
+ */
 void
 terminal_stats() {
     if (stats_present.words) {
@@ -393,6 +403,10 @@ terminal_stats() {
     }
 }
 
+/**
+ * \brief             Prints the stats of the file in a txt file
+ * \param[in]         file: File to write the stats
+ */
 void
 text_stats(FILE* file) {
     fprintf(file, "STATS OF A FILE\n\n");
@@ -421,6 +435,10 @@ text_stats(FILE* file) {
     }
 }
 
+/**
+ * \brief             Prints the stats of the file in a json file
+ * \param[in]         file: File to write the stats
+ */
 void
 json_stats(FILE* file) {
     fprintf(file, "{\n\t\"stats\" : {");
@@ -451,6 +469,10 @@ json_stats(FILE* file) {
     fprintf(file, "\n\t}\n}");
 }
 
+/**
+ * \brief             Prints the stats of the file in a csv file
+ * \param[in]         file: File to write the stats
+ */
 void
 csv_stats(FILE* file) {
     if (stats_present.ari) {
@@ -500,6 +522,10 @@ csv_stats(FILE* file) {
     }
 }
 
+/**
+ * \brief             Prints the stats of the file in a yaml file
+ * \param[in]         file: File to write the stats
+ */
 void
 yaml_stats(FILE* file) {
     fprintf(file, "stats:");
@@ -528,6 +554,9 @@ yaml_stats(FILE* file) {
     }
 }
 
+/**
+ * \brief             Prints the stats of the file in a web page
+ */
 void
 web_stats() {
     FILE* stats_json = fopen("web-template/data/stats.json", "w");
