@@ -154,7 +154,7 @@ init(void) {
  */
 void
 print_stats(char* args[], int argc) {
-    char *arg, *all_stats[] = {"-w", "-c", "-l", "-s", "-p", "--ari", "--col"};
+    char *arg;
     FILE* file;
     bool show_in_terminal = true;
     if (args != NULL) {
