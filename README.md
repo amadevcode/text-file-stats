@@ -9,7 +9,7 @@
 ## Compilation
 
 ```
-gcc -Wall -Wextra -lm src/main.c -o stats
+gcc -Wall -Wextra src/main.c src/print_stats.c -o stats -lm
 ```
 
 ## Usage
