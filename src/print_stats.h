@@ -29,8 +29,8 @@
 #ifndef PRINT_STATS_HDR_H
 #define PRINT_STATS_HDR_H
 
-#include <stdio.h>
 #include <stdbool.h>
+#include <stdio.h>
 
 #ifdef __cplusplus
 extern "C" {

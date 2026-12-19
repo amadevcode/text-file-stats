@@ -1,4 +1,4 @@
-#include "print_stats.h"
+#include "textmeter.h"
 
 /**
  * \brief           Evaluates the readability level from a numeric score

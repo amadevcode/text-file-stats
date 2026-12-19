@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "print_stats.h"
+#include "textmeter.h"
 
 int byte_finder(const int character);
 int count_words(FILE* file);
