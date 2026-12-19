@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0] - 2026-12-18
+
+### Added
+- Added a struct with all new modes.
+- Added a verify flag function to detect the used flags.
+- Added a struct `stat_present` to indicate which stat is present or not.
+- Added printing functions that shows stats by different manners: terminal (default), csv, json, text, yaml and web.
+- Added a dynamic web interface that shows all the stats of the file.
+- Added a main header file.
+- Added a Makefile to build textmeter.
+
+### Changed
+- Added new modes in `--help` flag options.
+- Divide main flag/file detector in smaller conditions.
+- Divide [main.c](src/main.c) into multiple files.
+- Name of the project becoming Text meter.
+
+### Fixed
+- Fixed segmentation fault caused by non-initialized variables.
+- Display stats when no arguments are given.
+
 ## [2.0.2] - 2026-12-13
 
 ### Fixed
