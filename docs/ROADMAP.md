@@ -9,7 +9,7 @@
 - [x] **Average sentence words**: Calculate the average number of words in each sentence
 
 ## CLI & Output
-- [ ] **CLI filtering**: Filter analysis results using command-line interface options
+- [x] **CLI filtering**: Filter analysis results using command-line interface options
 - [ ] **Batch processing**: Support analyzing multiple files at once
 - [ ] **Formatted terminal output**: Display statistics in clean, readable terminal tables
 
