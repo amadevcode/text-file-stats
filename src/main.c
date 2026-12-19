@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "print_stats.h"
 #include "textmeter.h"
 
 int byte_finder(const int character);
@@ -22,12 +23,12 @@ main(int argc, char* argv[]) {
     char *arg = argv[0], *previous_arg = "";
 
     if (init() != true) {
-        printf("Failed initialization");
+        printf("Failed initialization\n");
         return 1;
     }
 
     if (argc < 2) {
-        fprintf(stderr, "Usage: ./tm <file> [options]");
+        fprintf(stderr, "Usage: ./tm <file> [options]\n");
         return 1;
     }
 
@@ -103,7 +104,13 @@ main(int argc, char* argv[]) {
 
     /* Show the stats */
     if (argc == 2) {
-        print_stats((char*[]){"--words", "--sen", "--par", "--col"}, 4);
+        stats_present = (stats_present_t){
+            .words = true,
+            .coleman_liau = true,
+            .paragraphs = true,
+            .sentences = true,
+        };
+        print_stats(NULL, 4);
         printf("\nTip: You can do | ./tm <file> [option] | if you want to "
                "select the stats to show\n");
     } else {
@@ -151,29 +158,31 @@ print_stats(char* args[], int argc) {
     char *arg, *all_stats[] = {"-w", "-c", "-l", "-s", "-p", "--ari", "--col"};
     FILE* file;
     bool show_in_terminal = true;
-    for (int idx = 0; idx < argc; idx++) {
-        arg = args[idx];
-        if (arg != NULL && idx + 1 < argc && strchr(args[idx + 1], '.') == strrchr(args[idx + 1], '.')
-            && strchr(args[idx + 1], '.') != NULL) {
-            file = fopen(args[idx + 1], "wx");
-            if (file == NULL) {
-                file = fopen("file.txt", "w");
+    if (args != NULL) {
+        for (int idx = 0; idx < argc; idx++) {
+            arg = args[idx];
+            if (arg != NULL && idx + 1 < argc && strchr(args[idx + 1], '.') == strrchr(args[idx + 1], '.')
+                && strchr(args[idx + 1], '.') != NULL) {
+                file = fopen(args[idx + 1], "wx");
+                if (file == NULL) {
+                    file = fopen("file.txt", "w");
+                }
+                if (strcmp(arg, "--no-terminal") == 0) {
+                    show_in_terminal = false;
+                } else if (strcmp(arg, "--text") == 0) {
+                    text_stats(file);
+                } else if (strcmp(arg, "--json") == 0) {
+                    json_stats(file);
+                } else if (strcmp(arg, "--csv") == 0) {
+                    csv_stats(file);
+                } else if (strcmp(arg, "--yaml") == 0) {
+                    yaml_stats(file);
+                }
+            } else if (strcmp(arg, "--web") == 0) {
+                web_stats();
+            } else {
+                continue;
             }
-            if (strcmp(arg, "--no-terminal") == 0) {
-                show_in_terminal = false;
-            } else if (strcmp(arg, "--text") == 0) {
-                text_stats(file);
-            } else if (strcmp(arg, "--json") == 0) {
-                json_stats(file);
-            } else if (strcmp(arg, "--csv") == 0) {
-                csv_stats(file);
-            } else if (strcmp(arg, "--yaml") == 0) {
-                yaml_stats(file);
-            }
-        } else if (strcmp(arg, "--web") == 0) {
-            web_stats();
-        } else {
-            continue;
         }
     }
     if (show_in_terminal) {
