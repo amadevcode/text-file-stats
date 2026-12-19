@@ -1,8 +1,8 @@
-# Contributing to Text file stats
+# Contributing to Text meter
 
 Thanks for taking the time to contribute! Every thoughtful bug report, documentation improvement, and code change makes this project better.
 
-Repository: [Text file stats](https://github.com/amadevcode/text-file-stats).
+Repository: [Text meter](https://github.com/amadevcode/text-file-stats).
 
 Target branch: main.
 

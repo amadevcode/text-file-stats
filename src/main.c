@@ -27,7 +27,7 @@ main(int argc, char* argv[]) {
     }
 
     if (argc < 2) {
-        fprintf(stderr, "Usage: ./stats <file> [options]");
+        fprintf(stderr, "Usage: ./tm <file> [options]");
         return 1;
     }
 
@@ -35,7 +35,7 @@ main(int argc, char* argv[]) {
         arg = argv[idx];
         if (strcmp(arg, "-h") == 0 || strcmp(arg, "--help") == 0) {
             previous_arg = arg;
-            printf("Usage: ./stats <file> [options]\n\nOPTIONS\n"
+            printf("Usage: ./tm <file> [options]\n\nOPTIONS\n"
                    "\t-c, --chars     Show the number of characters in a file\n"
                    "\t-w, --words     Show the number of words in a file\n"
                    "\t-l, --lines     Show the number of lines in a file\n"
@@ -104,7 +104,7 @@ main(int argc, char* argv[]) {
     /* Show the stats */
     if (argc == 2) {
         print_stats((char*[]){"--words", "--sen", "--par", "--col"}, 4);
-        printf("\nTip: You can do | ./stats <file> [option] | if you want to "
+        printf("\nTip: You can do | ./tm <file> [option] | if you want to "
                "select the stats to show\n");
     } else {
         print_stats(argv, argc);

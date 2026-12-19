@@ -1,21 +1,21 @@
-# Text File Stats Project
+# The Text meter Project
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-./stats is a software written in c that can display some stats of any text file. It displays infos like the file total number of words or the file words average characters.
+Text meter is a software written in c that can display some stats of any text file. It displays infos like the file total number of words or the file words average characters.
 
-<img src="docs/usage.png" alt="Screenshot of the file stats project in action" width=500>
+<img src="docs/usage.png" alt="Screenshot of Text meter in action" width=500>
 
 ## Compilation
 
 ```
-gcc -Wall -Wextra src/main.c src/print_stats.c -o stats -lm
+gcc -Wall -Wextra src/main.c src/print_stats.c -o tm -lm
 ```
 
 ## Usage
 
 ```bash
-./stats file.*
+./tm file.*
 ```
 
 ## Contributing
