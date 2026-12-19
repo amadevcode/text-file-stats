@@ -9,13 +9,17 @@ Text meter is a software written in c that can display some stats of any text fi
 ## Compilation
 
 ```
+make
+```
+OR
+```
 gcc -Wall -Wextra src/main.c src/print_stats.c -o tm -lm
 ```
 
 ## Usage
 
 ```bash
-./tm file.*
+./tm <file> [options]
 ```
 
 ## Contributing
